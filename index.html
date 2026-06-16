@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Таржимон">
+<meta name="theme-color" content="#0E1626">
+<title>Жонли таржимон</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B2537'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%8E%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0E1626; --panel:#1B2537; --panel2:#222F45;
+    --line:#2C3A52; --txt:#E8EDF5; --muted:#8FA0BC;
+    --accent:#3B82F6; --rec:#EF4444;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:'Inter',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;
+    align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);flex-shrink:0}
+  header h1{font-size:16px;margin:0;font-weight:600;white-space:nowrap}
+  .langs{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+  select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:8px 9px;font-size:14px;outline:none;max-width:46vw}
+  .swap{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;
+    width:36px;height:36px;font-size:16px;cursor:pointer;flex-shrink:0}
+  main{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px 16px;max-width:900px;width:100%;
+    margin:0 auto;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;flex:1;
+    display:flex;flex-direction:column;min-height:0}
+  .card h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .text{font-size:22px;line-height:1.45;flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+  .text.tr{color:#BBD4FF}
+  .text .interim{color:var(--muted)}
+  .placeholder{color:var(--muted);font-size:15px}
+  .spin{width:12px;height:12px;border:2px solid var(--muted);border-top-color:transparent;
+    border-radius:50%;animation:sp .7s linear infinite;display:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+    display:flex;align-items:center;gap:14px;justify-content:center;background:var(--panel);
+    position:relative;flex-shrink:0}
+  .mic{width:68px;height:68px;border-radius:50%;border:none;background:var(--accent);color:#fff;
+    font-size:27px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.15s;box-shadow:0 4px 18px rgba(59,130,246,.4)}
+  .mic:active{transform:scale(.94)}
+  .mic.on{background:var(--rec);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 16px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+  .status{position:absolute;left:16px;font-size:12px;color:var(--muted)}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;
+    padding:7px 12px;font-size:13px;cursor:pointer}
+  .toprow{display:flex;justify-content:space-between;align-items:center}
+  .err{background:#3a1d1d;border:1px solid #5a2a2a;color:#ffb4b4;padding:9px 14px;border-radius:10px;
+    font-size:13px;margin:0 16px;display:none;flex-shrink:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ Таржимон</h1>
+  <div class="langs">
+    <select id="src">
+      <option value="ru-RU" data-g="ru" selected>Русский</option>
+      <option value="uz-UZ" data-g="uz">O‘zbekcha</option>
+      <option value="en-US" data-g="en">English</option>
+      <option value="tr-TR" data-g="tr">Türkçe</option>
+      <option value="kk-KZ" data-g="kk">Қазақша</option>
+    </select>
+    <button class="swap" id="swap" title="Алмаштириш">⇄</button>
+    <select id="tgt">
+      <option value="uz" selected>Ўзбекча</option>
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+      <option value="tr">Türkçe</option>
+      <option value="kk">Қазақша</option>
+    </select>
+  </div>
+</header>
+
+<div class="err" id="err"></div>
+
+<main>
+  <div class="card">
+    <div class="toprow"><h2>Асл нутқ</h2><button class="btn" id="clear">Тозалаш</button></div>
+    <div class="text" id="orig"><span class="placeholder">Микрофонни босинг ва гапиринг…</span></div>
+  </div>
+  <div class="card">
+    <h2>Таржима <span class="spin" id="spin"></span></h2>
+    <div class="text tr" id="trans"><span class="placeholder">Бу ерда таржима пайдо бўлади…</span></div>
+  </div>
+</main>
+
+<footer>
+  <span class="status" id="status">Тайёр</span>
+  <button class="mic" id="mic" title="Гапириш">🎤</button>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,running=false,finalText="",transText="";
+let buffer="",flushTimer=null,busy=false,queue=[];
+const MAX_CHARS=4000, PAUSE_MS=1000;
+
+if(!SR){
+  $('err').style.display='block';
+  $('err').textContent='Браузер овоз танишни қўлламайди. Илтимос Google Chrome ишлатинг.';
+  $('mic').disabled=true;
+}
+function setStatus(t){$('status').textContent=t;}
+function showErr(t){$('err').style.display='block';$('err').textContent=t;}
+function hideErr(){$('err').style.display='none';}
+function srcG(){return $('src').selectedOptions[0].dataset.g;}
+
+// --- Google бепул таржима (қайта уриниш билан) ---
+async function gTranslate(text,attempt){
+  const from=srcG(), to=$('tgt').value;
+  const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+from+"&tl="+to+"&dt=t&q="+encodeURIComponent(text);
+  try{
+    const r=await fetch(url);
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    return d[0].map(x=>x[0]).join('');
+  }catch(e){
+    if(attempt<2){await new Promise(s=>setTimeout(s,600*(attempt+1)));return gTranslate(text,attempt+1);}
+    // запасной хизмат
+    try{
+      const r2=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to);
+      const d2=await r2.json();
+      return d2.responseData.translatedText||"";
+    }catch(e2){throw e2;}
+  }
+}
+
+function enqueue(t){queue.push(t);pump();}
+async function pump(){
+  if(busy||!queue.length)return;
+  busy=true;$('spin').style.display='inline-block';
+  const text=queue.shift();
+  try{
+    const tr=await gTranslate(text,0);
+    hideErr();appendTrans(tr);
+  }catch(e){ showErr('Таржима хатоси — интернетни текширинг.'); }
+  finally{ busy=false; if(!queue.length)$('spin').style.display='none'; pump(); }
+}
+
+function scheduleFlush(){
+  clearTimeout(flushTimer);
+  flushTimer=setTimeout(()=>{const t=buffer.trim();buffer="";if(t)enqueue(t);},PAUSE_MS);
+}
+
+function buildRec(){
+  rec=new SR();rec.lang=$('src').value;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal){finalText=trim(finalText+t+" ");buffer+=t+" ";scheduleFlush();}
+      else interim+=t;
+    }
+    $('orig').innerHTML='<span>'+esc(finalText)+'</span><span class="interim">'+esc(interim)+'</span>';
+    $('orig').scrollTop=$('orig').scrollHeight;
+  };
+  rec.onerror=e=>{
+    if(e.error==='no-speech')return;
+    if(e.error==='not-allowed')showErr('Микрофонга рухсат берилмади. Созламалардан рухсат беринг.');
+  };
+  rec.onend=()=>{if(running){try{rec.start();}catch(e){}}};
+}
+
+function trim(s){return s.length>MAX_CHARS?s.slice(s.length-MAX_CHARS):s;}
+function appendTrans(t){
+  if(!t)return;
+  transText=trim(transText+t+" ");
+  $('trans').textContent=transText;$('trans').scrollTop=$('trans').scrollHeight;
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+$('mic').onclick=()=>{
+  if(!SR)return;
+  if(running){
+    running=false;rec.stop();clearTimeout(flushTimer);
+    const t=buffer.trim();buffer="";if(t)enqueue(t);
+    $('mic').classList.remove('on');setStatus('Тайёр');
+  }else{
+    if($('orig').querySelector('.placeholder'))$('orig').innerHTML='';
+    if($('trans').querySelector('.placeholder'))$('trans').innerHTML='';
+    buildRec();running=true;try{rec.start();}catch(e){}
+    $('mic').classList.add('on');setStatus('Эшитилмоқда…');
+  }
+};
+$('clear').onclick=()=>{
+  finalText="";transText="";buffer="";queue=[];
+  $('orig').innerHTML='<span class="placeholder">Микрофонни босинг ва гапиринг…</span>';
+  $('trans').innerHTML='<span class="placeholder">Бу ерда таржима пайдо бўлади…</span>';
+};
+$('swap').onclick=()=>{
+  const s=$('src'),t=$('tgt');
+  const sg=s.selectedOptions[0].dataset.g, tv=t.value;
+  // tgt(g) ни src га, src(g) ни tgt га
+  for(const o of s.options)if(o.dataset.g===tv){s.value=o.value;break;}
+  for(const o of t.options)if(o.value===sg){t.value=o.value;break;}
+  if(running){rec.stop();setTimeout(()=>{buildRec();try{rec.start();}catch(e){}},200);}
+};
+$('src').onchange=()=>{if(running){rec.stop();setTimeout(()=>{buildRec();try{rec.start();}catch(e){}},200);}};
+</script>
+</body>
+</html>
